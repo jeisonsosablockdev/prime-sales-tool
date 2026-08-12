@@ -1,0 +1,212 @@
+name: PR Governance Gates (Develop)
+
+on:
+  pull_request:
+    branches:
+      - develop
+    types:
+      - opened
+      - synchronize
+      - edited
+      - reopened
+      - ready_for_review
+
+concurrency:
+  group: pr-governance-develop-${{ github.event.pull_request.number }}-${{ contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) && 'full' || 'policy-lite' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    name: Validate (lint + typecheck + docs governance)
+    if: ${{ contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) }}
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: brids_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d brids_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/brids_test?sslmode=disable
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run validate
+        run: pnpm validate
+
+  required-docs:
+    name: Required Docs Sync Check
+    if: ${{ contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check required docs for touched scopes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: HEAD
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: bash ./scripts/ci/check-required-docs.sh
+
+  governance-policy:
+    name: PR Policy (labels, size, branch age, commits, template)
+    if: ${{ contains(fromJson('["opened","edited","synchronize","reopened","ready_for_review"]'), github.event.action) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Enforce PR governance policy
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require("fs");
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const prNumber = context.payload.pull_request.number;
+            const policyPath = "knowledge/governance/pr-policy-source-of-truth.json";
+            const policy = JSON.parse(fs.readFileSync(policyPath, "utf8"));
+            const { data: pr } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: prNumber
+            });
+            const labels = (pr.labels || [])
+              .map((label) => (typeof label === "string" ? label : label.name))
+              .filter(Boolean);
+            const body = (pr.body || "").toLowerCase();
+
+            const errors = [];
+
+            const countInGroup = (group) => group.filter((label) => labels.includes(label)).length;
+
+            const scopeLabels = policy.labels.scope;
+            const typeLabels = policy.labels.type;
+            const riskLabels = policy.labels.risk;
+            const requiredSections = policy.requiredPrSections;
+            const maxAddedLines = policy.thresholds.maxAddedLines;
+            const maxBranchAgeDays = policy.thresholds.maxBranchAgeDays;
+            const sizeExemptLabel = policy.labels.sizeExempt;
+            const branchAgeExemptLabel = policy.labels.branchAgeExempt;
+            const featureFlagRegex = new RegExp(policy.patterns.featureFlag);
+            const humanAcceptanceApprovedRegex = new RegExp(policy.patterns.humanAcceptanceApproved);
+            const conventionalRegex = new RegExp(policy.patterns.commitMessage);
+
+            const scopeCount = countInGroup(scopeLabels);
+            const typeCount = countInGroup(typeLabels);
+            const riskCount = countInGroup(riskLabels);
+
+            if (scopeCount !== 1) {
+              errors.push(`Exactly one scope label is required. Allowed: ${scopeLabels.join(", ")}`);
+            }
+            if (typeCount !== 1) {
+              errors.push(`Exactly one type label is required. Allowed: ${typeLabels.join(", ")}`);
+            }
+            if (riskCount !== 1) {
+              errors.push(`Exactly one risk label is required. Allowed: ${riskLabels.join(", ")}`);
+            }
+
+            const missingSections = requiredSections.filter((section) => !body.includes(section));
+            if (missingSections.length > 0) {
+              errors.push(
+                `PR body is missing required sections: ${missingSections.join(", ")}. Use the PR template.`
+              );
+            }
+
+            if (!humanAcceptanceApprovedRegex.test(body)) {
+              errors.push(
+                "Human Acceptance must be approved before merge to develop. Update the PR body with `Status: approved` only after user manual testing explicitly approves the merge."
+              );
+            }
+
+            const additions = pr.additions || 0;
+            if (additions > maxAddedLines) {
+              const hasSizeExempt = labels.includes(sizeExemptLabel);
+              const mentionsFeatureFlag = featureFlagRegex.test(body);
+              if (!hasSizeExempt) {
+                errors.push(
+                  `PR has ${additions} added lines (> ${maxAddedLines}). Split into smaller sequential PRs or add label '${sizeExemptLabel}' with justification and feature-flag plan.`
+                );
+              } else if (!mentionsFeatureFlag) {
+                errors.push(
+                  `PR uses '${sizeExemptLabel}' but does not mention a feature flag strategy in the PR body.`
+                );
+              }
+            }
+
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner,
+              repo,
+              pull_number: prNumber,
+              per_page: 100
+            });
+
+            if (commits.length > 0) {
+              const commitDates = commits
+                .map((c) => new Date(c.commit.author?.date || c.commit.committer?.date).getTime())
+                .filter((x) => Number.isFinite(x));
+
+              if (commitDates.length > 0) {
+                const earliest = Math.min(...commitDates);
+                const ageDays = (Date.now() - earliest) / (1000 * 60 * 60 * 24);
+                if (ageDays > maxBranchAgeDays && !labels.includes(branchAgeExemptLabel)) {
+                  errors.push(
+                    `Branch age is ${ageDays.toFixed(1)} days (> ${maxBranchAgeDays} days). Keep branches short-lived (1-3 days) or add '${branchAgeExemptLabel}' with justification.`
+                  );
+                }
+              }
+
+              const invalidCommits = commits
+                .map((c) => {
+                  const subject = (c.commit.message || "").split("\n")[0].trim();
+                  return { sha: c.sha.slice(0, 7), subject };
+                })
+                .filter(({ subject }) => !conventionalRegex.test(subject));
+
+              if (invalidCommits.length > 0) {
+                const samples = invalidCommits.slice(0, 10).map((c) => `${c.sha} -> ${c.subject}`);
+                errors.push(
+                  `Commit message convention violation. Expected format: type(scope): summary. Examples: feat(app): ..., fix(program): ...\n${samples.join("\n")}`
+                );
+              }
+            }
+
+            if (errors.length > 0) {
+              core.setFailed(errors.map((e, i) => `${i + 1}. ${e}`).join("\n"));
+            } else {
+              core.info("PR governance policy passed.");
+            }

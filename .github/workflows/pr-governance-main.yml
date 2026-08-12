@@ -1,0 +1,93 @@
+name: PR Governance Gates (Main)
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - edited
+      - reopened
+      - ready_for_review
+
+concurrency:
+  group: pr-governance-main-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    name: Release Validate (lint + typecheck + docs governance)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: brids_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d brids_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/brids_test?sslmode=disable
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run validate
+        run: pnpm validate
+
+  required-docs:
+    name: Release Required Docs Sync Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check required docs for touched scopes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: HEAD
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: bash ./scripts/ci/check-required-docs.sh
+
+  release-policy:
+    name: Release PR Policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Run release PR policy
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: bash ./scripts/ci/release-pr-policy.sh

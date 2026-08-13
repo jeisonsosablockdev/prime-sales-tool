@@ -1,0 +1,10 @@
+{
+  "name": "@primal-sales-tool/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tauri v2 + Rust Desktop Client (Embedded SQLite sqlx, HITL 0ms UI)",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  }
+}

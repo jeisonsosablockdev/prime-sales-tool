@@ -1,0 +1,6 @@
+{
+  "name": "@primal-sales-tool/directus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Directus Headless CRM & PostgreSQL schema management for Primal Sales Tool"
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@primal-sales-tool/harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent Harness tooling, CI validation scripts, and Linear integration for Primal Sales Tool",
+  "scripts": {
+    "task:init": "bash ./scripts/task-init.sh",
+    "task:check": "bash ./ci/check-task-lifecycle.sh",
+    "preflight:start": "bash ./ci/preflight-start.sh",
+    "linear:plan": "node ./linear/linear-plan.js",
+    "linear:issue-status": "node ./linear/linear-status.js",
+    "mcp:linear": "tsx ./linear/linear-mcp-server.ts",
+    "graphify:sync": "node ./knowledge/graphify-sync.js",
+    "knowledge:scan": "tsx ./knowledge/scan-recent-changes.ts",
+    "knowledge:index": "tsx ./knowledge/build-knowledge-index.ts",
+    "knowledge:drift": "tsx ./knowledge/detect-governance-drift.ts",
+    "pr:ready": "bash ./ci/pr-ready.sh",
+    "pr:metadata": "bash ./ci/pr-metadata-lint.sh",
+    "pr:open": "bash ./ci/pr-open.sh",
+    "pr:auto": "bash ./ci/pr-auto.sh",
+    "validate": "pnpm task:check && pnpm validate:docs-governance && pnpm validate:architecture",
+    "validate:architecture": "bash ./ci/check-layered-architecture.sh",
+    "validate:docs-governance": "bash ./ci/validate-doc-governance.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0-alpha.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.4"
+  }
+}

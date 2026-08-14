@@ -18,10 +18,9 @@ resource: https://github.com/jeisonsosablockdev/brids/blob/develop/knowledge/gov
 Repository must follow:
 
 /programs        → Anchor programs
-/app             → Next.js frontend
-/packages        → Shared types / SDK / utils
-/tests           → Integration tests
-/scripts         → Deploy / automation
+/apps            → Tauri v2 desktop & web applications
+/packages        → Shared types / SDK / domain utils
+/harness         → AI agents, REPL, CI automation & scripts
 
 Optional:
 

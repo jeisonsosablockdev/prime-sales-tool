@@ -37,6 +37,7 @@
 - Load only the matching `.agents/workflows/*.md` and `.agents/policies/*.md`.
 
 ## Workflow Routing
+- Feature Slicing & FDD Scaffolding (`feature/*`, 4-Layer Architecture): `.agents/workflows/fdd-scaffold-cycle.md` (Obligatorio como 1er paso por `architect`)
 - Desktop client (`apps/desktop`, Tauri v2, Rust, local SQLite): `.agents/workflows/tauri-client-cycle.md`
 - CRM & Backend (`apps/directus`, PostgreSQL, RBAC, WebSockets): `.agents/agents/directus.yaml`
 - Workflow Pipelines (`apps/orchestrator`, Temporal.io, Windmill): `.agents/workflows/orchestration-cycle.md`

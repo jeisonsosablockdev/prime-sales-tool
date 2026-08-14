@@ -1,3 +1,12 @@
+---
+type: Policy
+title: Licenses Report
+description: Licenses Report - migrated from knowledge/
+tags: [governance]
+timestamp: 2026-08-13T13:45:38Z
+resource: https://github.com/jeisonsosablockdev/brids/blob/develop/knowledge/governance/licenses-report.md
+---
+
 # Informe de Licencias y Cumplimiento Legal (Software Governance Report)
 
 * **Fecha de generación:** `2026-07-24`

@@ -1,3 +1,12 @@
+---
+type: Document
+title: Linear BRI-ef Template
+description: Linear BRI-ef Template - migrated from knowledge/
+tags: [templates]
+timestamp: 2026-08-13T13:45:38Z
+resource: https://github.com/jeisonsosablockdev/brids/blob/develop/knowledge/templates/linear-brief-template.md
+---
+
 # Issue Update: ${NAME} (${ISSUE_KEY})
 
 ## 🇪🇸 VERSIÓN ESPAÑOL
@@ -5,7 +14,7 @@
 ### Asignación & Metadatos
 - **Issue ID**: ${ISSUE_KEY}
 - **Developer**: [jaymusicmachine | jeisonsosa]
-- **Team**: BRIDS App
+- **Team**: Primal Sales Tool
 - **Feature Type**: [Feature | Refactor | Fix | Epic | Security | Nft]
 - **Priority**: [High | Medium | Low | No priority]
 - **Label**: [scope:*, type:*, risk:*]
@@ -35,7 +44,7 @@
 ### Assignment & Metadata
 - **Issue ID**: ${ISSUE_KEY}
 - **Developer**: [jaymusicmachine | jeisonsosa]
-- **Team**: BRIDS App
+- **Team**: Primal Sales Tool
 - **Feature Type**: [Feature | Refactor | Fix | Epic | Security | Nft]
 - **Priority**: [High | Medium | Low | No priority]
 - **Label**: [scope:*, type:*, risk:*]

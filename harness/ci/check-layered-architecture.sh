@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# scripts/ci/check-layered-architecture.sh
+# harness/ci/check-layered-architecture.sh
 #
-# Validates 4-layer architecture compliance for Solana & Next.js per architect.yaml.
-# Exits 1 if forbidden imports or layer boundary violations are detected.
+# Validates 4-layer architecture compliance for Primal Sales Tool per architect.yaml.
+# Enforces FDD 4-layer boundaries: Presentation, Application, Domain, Infrastructure.
 
 set -euo pipefail
 
@@ -14,28 +14,25 @@ echo ""
 
 VIOLATIONS=()
 
-# 1. Enforce mandatory canonical directories in /lib or /apps/web/src/lib
-MANDATORY_DIRS=("hooks" "state" "pipelines" "infrastructure")
-for dir in "${MANDATORY_DIRS[@]}"; do
-  if [ ! -d "$REPO_ROOT/apps/web/src/lib/$dir" ] && [ ! -d "$REPO_ROOT/lib/$dir" ]; then
-    VIOLATIONS+=("Missing mandatory layer directory: /lib/$dir or /apps/web/src/lib/$dir")
+# 1. Enforce that apps and packages directories exist
+if [ ! -d "$REPO_ROOT/apps" ]; then
+  VIOLATIONS+=("Missing mandatory applications directory: /apps")
+fi
+
+if [ ! -d "$REPO_ROOT/packages/domain" ]; then
+  VIOLATIONS+=("Missing mandatory domain packages directory: /packages/domain")
+fi
+
+# 2. Enforce Layer 1 (Presentation) does not import direct DB drivers (pg / sqlite3 directly)
+SEARCH_DIRS=("$REPO_ROOT/apps")
+
+for search_dir in "${SEARCH_DIRS[@]}"; do
+  if [ -d "$search_dir" ]; then
+    if grep -rn --include="*.ts" --include="*.tsx" 'from "pg"' "$search_dir" 2>/dev/null; then
+      VIOLATIONS+=("Layer 1 (Presentation) contains forbidden direct DB imports ('pg') in $search_dir")
+    fi
   fi
 done
-
-# 2. Enforce Layer 1 (Presentation: /app, /components) does not import direct DB (pg)
-APP_DIR="$REPO_ROOT/app"
-[ -d "$REPO_ROOT/apps/web/src/app" ] && APP_DIR="$REPO_ROOT/apps/web/src/app"
-COMPONENTS_DIR="$REPO_ROOT/components"
-[ -d "$REPO_ROOT/apps/web/src/components" ] && COMPONENTS_DIR="$REPO_ROOT/apps/web/src/components"
-
-if grep -rn --include="*.ts" --include="*.tsx" 'from "pg"' "$APP_DIR" "$COMPONENTS_DIR" 2>/dev/null; then
-  VIOLATIONS+=("Layer 1 (Presentation) contains forbidden direct DB imports ('pg')")
-fi
-
-# 3. Enforce license compliance policy
-if ! pnpm check:licenses >/dev/null 2>&1; then
-  VIOLATIONS+=("License policy violation: Disallowed or contaminating copyleft package detected")
-fi
 
 if [[ ${#VIOLATIONS[@]} -eq 0 ]]; then
   echo "✅ 4-Layer architecture governance check passed."

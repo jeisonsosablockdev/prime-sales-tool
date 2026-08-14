@@ -1,39 +1,32 @@
 ---
-id: PROMO-YYYY-MM-###
-title: Replace with the promotion proposal title
-status: triaged
-scope: shared
-source_issue: BRI-###
-source_feature: knowledge/features/feature-or-fix-note.md
-source_commit: pending
-promotion_target: guide
-enforcement_candidate: no
+type: Knowledge Artifact
+title: Knowledge Promotion Template
+description: Plantilla de promoción de conocimiento a política o guía en Primal Sales Tool (OKF v0.1).
+tags: [knowledge, promotion, template, okf]
+timestamp: 2026-08-13T00:00:00Z
+resource: https://github.com/jaymusicmachine/primal-sales-tool/blob/develop/knowledge/templates/PROMOTION.template.md
+id: PROM-YYYY-MM-###
+status: proposed
+source_observation: knowledge/inbox/KNOW-file.md
+target_path: knowledge/governance/policy-file.md
 owner: team
 created_at: YYYY-MM-DD
-updated_at: YYYY-MM-DD
 ---
-
-# Candidate
-
-Link the inbox observation(s) or reports behind this proposal.
 
 # Proposed Promotion
 
-- Target: `guide | governance | automation`
-- Destination path:
+Describe the promotion of knowledge observation to governance or guide in Primal Sales Tool.
 
-# Evidence Threshold
+# Source Evidence
 
-- Repeated in:
-- Scope touched:
-- Why it is stable enough:
+- Observation file:
+- Real-world occurrences:
 
-# Human Review Questions
+# Target Location
 
-- Does this apply repo-wide or just to one slice?
-- Should it block merge or remain advisory?
-- Can it be automated safely?
+- Path:
+- Artifact type:
 
-# Resolution
+# Impact Analysis
 
-Record the review decision and the follow-up artifact.
+Explain how promoting this knowledge improves developer DX or agent consistency across the monorepo.

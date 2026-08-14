@@ -1,3 +1,12 @@
+---
+type: Policy
+title: Monorepo Symlink Deprecation Guide
+description: Monorepo Symlink Deprecation Guide - migrated from knowledge/
+tags: [governance]
+timestamp: 2026-08-13T13:45:38Z
+resource: https://github.com/jeisonsosablockdev/brids/blob/develop/knowledge/governance/monorepo-symlink-deprecation-guide.md
+---
+
 # Monorepo Symlink Deprecation & Root Hygiene Policy
 
 ## Canonical SSOT Overview

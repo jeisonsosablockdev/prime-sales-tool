@@ -1,3 +1,12 @@
+---
+type: ADR
+title: Architecture Whitepaper Primal Sales Tool
+description: Architecture Whitepaper Primal Sales Tool - migrated from knowledge/
+tags: [architecture]
+timestamp: 2026-08-13T13:45:38Z
+resource: https://github.com/jeisonsosablockdev/brids/blob/develop/knowledge/architecture/architecture-whitepaper-primal-sales-tool.md
+---
+
 # Executive Brief & Technical Whitepaper
 
 **Proyecto**: Primal Sales Tool  

@@ -1,18 +1,27 @@
+---
+type: Feature Spec
+title: Solution Spec: ${NAME} Implementation
+description: Plantilla de especificación de solución por 4 capas y DoD para Primal Sales Tool (OKF v0.1).
+tags: [features, solution-spec, implementation, template, okf]
+timestamp: 2026-08-13T00:00:00Z
+resource: https://github.com/jaymusicmachine/primal-sales-tool/blob/develop/knowledge/templates/solution-spec-template.md
+---
+
 # Solution Spec: ${NAME} Implementation
 
 ## 1. Governance & Agent Assignment
 - **Initiative Planner**: `planner`
-- **Lead Implementation Specialist**: `[frontend | solana | db | api | state | nft]`
+- **Lead Implementation Specialist**: `[tauri | directus | solana | ai | integrations | architect | qa | security]`
 - **Architect Gatekeeper**: `architect` (Gate 1 & Gate 2)
 - **Quality & Review**: `qa` & `reviewer`
 - **Security Auditor**: `security` (where applicable)
 
 ## 2. Solution Overview & 4-Layer Architecture
-<!-- Describe la arquitectura del cambio separada por las 4 capas funcionales:
-     1. Presentation Layer (app, components)
-     2. Application/Consumption Layer (queries, mutations, hooks)
-     3. Domain/Pipelines/Services Layer (business logic, validations, adapters)
-     4. Infrastructure Layer (db repositories, Solana kit, external APIs) -->
+<!-- Describe la arquitectura del cambio separada por las 4 capas funcionales FDD:
+     1. Presentation Layer (apps/desktop/src/features/[slice]/presentation)
+     2. Application/Consumption Layer (apps/desktop/src/features/[slice]/application)
+     3. Domain/Pipelines/Services Layer (packages/domain o apps/desktop/src/features/[slice]/domain)
+     4. Infrastructure Layer (apps/desktop/src/features/[slice]/infrastructure - Directus, SQLite, Solana RPC) -->
 
 ## 3. Atomic Slices & Logical Sequence
 <!-- Desglose cronológico y atómico de SPECs. Cada SPEC debe ser autocontenida y secuencial.
@@ -20,7 +29,7 @@
      1. El primer slice (SPEC-1) debe estar dedicado a TDD (definir infraestructura de pruebas y escribir tests en fallo / RED).
      2. El último slice (SPEC-N) debe estar dedicado a refactoring y limpieza (Clean Code Audit / refactor-clean). -->
 - **SPEC-1 (TDD)**: [Descripción del diseño de pruebas y assertions en RED] (Rama: `SPEC/${OWNER}-${ISSUE}-s01-tdd`)
-- **SPEC-2**: [Título del primer incremento de lógica] (Rama: `SPEC/${OWNER}-${ISSUE}-s02-...`)
+- **SPEC-2**: [Título del primer incremento de lógica FDD] (Rama: `SPEC/${OWNER}-${ISSUE}-s02-...`)
 - **SPEC-3 (Clean Code & Refactor)**: [Auditoría de código, remoción de dead code y refactoring] (Rama: `SPEC/${OWNER}-${ISSUE}-s03-refactor-clean`)
 
 ## 4. TDD (Test-Driven Development) Strategy
@@ -36,9 +45,9 @@
 - [ ] La suite de pruebas de regresión pasa al 100% (verde).
 - [ ] `pnpm validate` se ejecuta con 0 errores y 0 warnings.
 - [ ] La documentación de arquitectura local y de base de datos está actualizada.
-- [ ] Aprobación explícita del humano registrada.
+- [ ] Aprobación explícita del humano registrada (`Human Acceptance`).
 
 ## 6. Spec Artifact Traceability
-- **Problem Spec**: [feature-${DOC_SLUG}.md](file:///Users/jaymusicmachine/Documents/Desarrollo/brids/knowledge/features/feature-${DOC_SLUG}.md)
-- **Solution Spec**: [feature-${DOC_SLUG}-implementation.md](file:///Users/jaymusicmachine/Documents/Desarrollo/brids/knowledge/features/feature-${DOC_SLUG}-implementation.md)
-- **Linear Issue**: [Linear Ticket #${ISSUE_ID}](https://linear.app/brids-app/issue/${ISSUE_ID})
+- **Problem Spec**: [feature-${DOC_SLUG}.md](file:///Users/jaymusicmachine/Documents/Desarrollo/primal-sales-tool/knowledge/features/feature-${DOC_SLUG}.md)
+- **Solution Spec**: [feature-${DOC_SLUG}-implementation.md](file:///Users/jaymusicmachine/Documents/Desarrollo/primal-sales-tool/knowledge/features/feature-${DOC_SLUG}-implementation.md)
+- **Linear Issue**: [Linear Ticket #${ISSUE_ID}](https://linear.app/primal-sales-tool/issue/${ISSUE_ID})

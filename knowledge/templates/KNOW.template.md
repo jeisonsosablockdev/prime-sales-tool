@@ -1,9 +1,14 @@
 ---
+type: Knowledge Artifact
+title: Knowledge Observation Template
+description: Plantilla de observación reutilizable para Primal Sales Tool (OKF v0.1).
+tags: [knowledge, template, okf]
+timestamp: 2026-08-13T00:00:00Z
+resource: https://github.com/jaymusicmachine/primal-sales-tool/blob/develop/knowledge/templates/KNOW.template.md
 id: KNOW-YYYY-MM-###
-title: Replace with the reusable observation title
 status: observed
 scope: shared
-source_issue: BRI-###
+source_issue: PST-###
 source_feature: knowledge/features/feature-or-fix-note.md
 source_commit: pending
 promotion_target: none
@@ -15,7 +20,7 @@ updated_at: YYYY-MM-DD
 
 # Signal
 
-Describe the workflow, command, anti-pattern, or repeated source of friction.
+Describe the workflow, command, anti-pattern, or repeated source of friction in Primal Sales Tool.
 
 # Evidence
 

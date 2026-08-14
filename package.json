@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "repl": "tsx ./harness/repl/index.ts",
+    "feature:repl": "tsx ./harness/repl/index.ts",
     "task:init": "bash ./harness/scripts/task-init.sh",
     "task:check": "bash ./harness/ci/check-task-lifecycle.sh",
     "preflight:start": "bash ./harness/ci/preflight-start.sh",

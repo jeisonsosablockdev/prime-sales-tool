@@ -1,3 +1,12 @@
+---
+type: Policy
+title: Clean Code Folder Structure
+description: Clean Code Folder Structure - migrated from knowledge/
+tags: [governance]
+timestamp: 2026-08-13T13:45:38Z
+resource: https://github.com/jeisonsosablockdev/brids/blob/develop/knowledge/governance/clean-code-folder-structure.md
+---
+
 # 🏛️ BRIDS Clean Code & Folder Structure Specification
 *(Governance Standard for Feature-Driven Design, 4-Layer Architecture & Monorepo Workspaces)*
 
